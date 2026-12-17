@@ -80,6 +80,14 @@ def main() -> int:
     entry = ranked[0][0]
     assert gate_ok(entry), "winning line fails the gate"
     assert all(gate_ok(c[0]) for c in CANDIDATES)
+    # Uniqueness audit: no two candidates may share a line, and the
+    # winner must name both halves of the mistake plus the flood.
+    lines = [c[0] for c in CANDIDATES]
+    assert len(set(lines)) == len(lines), "duplicate candidate"
+    for term in ("every minute", "monthly", "1,440th"):
+        assert term in entry, f"winner misses {term!r}"
+    # The punchline must land last, per the brief's fifth criterion.
+    assert entry.endswith("first time."), "punchline is not last"
 
     # Write the entry FIRST, before any audit output.
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
